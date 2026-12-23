@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
+
+export async function api(path, body, method = body ? 'POST' : 'GET') {
+  const res = await fetch(`/api/v1/study/${path}`, {
+    method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'The server is not responding.');
+  return data;
+}
+
+export function Answer({ text }) {
+  return (
+    <div className="space-y-3 overflow-x-auto [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:text-white [&_ul]:list-disc [&_ul]:pl-5">
+      <Markdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{text}</Markdown>
+    </div>
+  );
+}
+
+export function SaveNote({ title, body }) {
+  const [state, setState] = useState('Save to notes');
+  const save = () => {
+    setState('Saving…');
+    api('notes', { title: title.slice(0, 120), body })
+      .then(() => setState('Saved'))
+      .catch(() => setState('Not saved, try again'));
+  };
+  return <button onClick={save} disabled={state === 'Saved' || state === 'Saving…'} className="text-sm font-medium text-indigo-700">{state}</button>;
+}

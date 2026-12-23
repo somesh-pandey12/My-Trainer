@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import auth from './auth.js';
 import tutor from './tutor.js';
+import study from './study.js';
 import solver from './solver.js';
 import { requireUser } from './auth.js';
 
@@ -24,6 +25,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), auth);
 app.use('/api/v1/tutor', tutor);
+app.use('/api/v1/study', study);
 
 app.use((err, req, res, next) => {
   console.error(err.message);

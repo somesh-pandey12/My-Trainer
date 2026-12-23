@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Markdown from 'react-markdown';
+import { Answer, SaveNote } from './Answer.jsx';
 
 export default function Tutor({ draft = '' }) {
   const [messages, setMessages] = useState([]);
@@ -65,7 +65,8 @@ export default function Tutor({ draft = '' }) {
         {!messages.length && !busy && <p className="text-slate-600">Ask your first question, for example “What is normalization in DBMS?”</p>}
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'student' ? 'ml-12 rounded-lg bg-indigo-600 p-3 text-white' : 'space-y-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:text-white [&_ul]:list-disc [&_ul]:pl-5'}>
-            <Markdown>{m.text}</Markdown>
+            <Answer text={m.text} />
+            {m.role === 'tutor' && !busy && <SaveNote title={messages[i - 1]?.text || 'Tutor answer'} body={m.text} />}
           </div>
         ))}
       </div>

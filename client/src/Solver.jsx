@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import Markdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import 'katex/dist/katex.min.css';
+import { Answer, SaveNote } from './Answer.jsx';
 
 // Shrink big phone photos before upload
 async function toJpeg(file) {
@@ -88,7 +85,8 @@ export default function Solver() {
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
       {answer && (
         <article className="mt-6 space-y-3 overflow-x-auto rounded-lg border border-slate-200 bg-white p-5 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
-          <Markdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{answer}</Markdown>
+          <Answer text={answer} />
+          <SaveNote key={answer} title={note || 'Solved photo question'} body={answer} />
         </article>
       )}
     </section>

@@ -1,0 +1,79 @@
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import { rateLimit } from 'express-rate-limit';
+import Groq from 'groq-sdk';
+import { requireUser } from './auth.js';
+
+const owner = { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true };
+const Note = mongoose.model('Note', new mongoose.Schema(
+  { user: owner, title: String, body: String }, { timestamps: true }));
+const Quiz = mongoose.model('Quiz', new mongoose.Schema({
+  user: owner, topic: String, score: { type: Number, default: null },
+  questions: [{ _id: false, question: String, options: [String], answer: Number, explanation: String }],
+}, { timestamps: true }));
+
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 60000, maxRetries: 1 });
+const limit = rateLimit({ windowMs: 60 * 1000, limit: 4, keyGenerator: (req) => req.userId,
+  message: { message: 'Wait a minute before making another quiz.' } });
+const text = (v, max) => typeof v === 'string' && v.trim() && v.length <= max;
+
+const valid = (q) => q && text(q.question, 1000) && text(q.explanation, 2000)
+  && Array.isArray(q.options) && q.options.length === 4 && q.options.every((o) => text(o, 500))
+  && new Set(q.options).size === 4 && [0, 1, 2, 3].includes(q.answer);
+
+const router = Router();
+router.use(requireUser);
+
+router.get('/notes', async (req, res) => {
+  res.json(await Note.find({ user: req.userId }).sort({ _id: -1 }).limit(100));
+});
+router.post('/notes', async (req, res) => {
+  const { title, body } = req.body ?? {};
+  if (!text(title, 120) || !text(body, 20000)) return res.status(400).json({ message: 'This note is empty or too long.' });
+  res.status(201).json(await Note.create({ user: req.userId, title, body }));
+});
+router.delete('/notes/:id', async (req, res) => {
+  if (mongoose.isValidObjectId(req.params.id)) await Note.deleteOne({ _id: req.params.id, user: req.userId });
+  res.json({ ok: true });
+});
+
+router.get('/quizzes', async (req, res) => {
+  res.json(await Quiz.find({ user: req.userId, score: { $ne: null } }).select('topic score createdAt').sort({ _id: -1 }).limit(10));
+});
+
+router.post('/quizzes', limit, async (req, res) => {
+  const { topic, level } = req.body ?? {};
+  if (!text(topic, 200) || !['easy', 'medium', 'hard'].includes(level)) {
+    return res.status(400).json({ message: 'Enter a topic and pick a level.' });
+  }
+  try {
+    const reply = await groq.chat.completions.create({
+      model: process.env.GROQ_MODEL,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'Write exactly 5 accurate multiple choice questions. Use the language of the topic text (English, Hindi, Hinglish or other). Return JSON: {"questions":[{"question":"","options":["","","",""],"answer":0,"explanation":""}]} where answer is the index of the only correct option.' },
+        { role: 'user', content: `Level: ${level}. Topic: ${topic}` },
+      ],
+    });
+    const questions = JSON.parse(reply.choices[0].message.content).questions;
+    if (!Array.isArray(questions) || questions.length !== 5 || !questions.every(valid)) throw new Error('Bad quiz format');
+    const quiz = await Quiz.create({ user: req.userId, topic, questions });
+    // Answers stay on the server until the student submits
+    res.json({ id: quiz.id, questions: questions.map(({ question, options }) => ({ question, options })) });
+  } catch (err) {
+    console.error('Quiz error:', err.message);
+    res.status(502).json({ message: 'Could not make the quiz. Please try again.' });
+  }
+});
+
+router.post('/quizzes/:id/submit', async (req, res) => {
+  const { answers } = req.body ?? {};
+  const quiz = mongoose.isValidObjectId(req.params.id)
+    && await Quiz.findOne({ _id: req.params.id, user: req.userId, score: null });
+  if (!quiz || !Array.isArray(answers)) return res.status(400).json({ message: 'This quiz cannot be submitted.' });
+  quiz.score = quiz.questions.filter((q, i) => q.answer === answers[i]).length;
+  await quiz.save();
+  res.json({ score: quiz.score, review: quiz.questions.map((q) => ({ answer: q.answer, explanation: q.explanation })) });
+});
+
+export default router;

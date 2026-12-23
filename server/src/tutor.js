@@ -12,9 +12,12 @@ const schema = new mongoose.Schema({
 const Message = mongoose.model('Message', schema);
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const rules = `You are Trainer, a patient study tutor. Answer in simple English.
-Explain the idea first, then work through an example. If the question is unclear, ask.
-Say so when you are not sure.`;
+const rules = `You are Trainer, a patient study tutor.
+Reply in the same language and script as the student's latest message. Hindi in Devanagari gets Hindi,
+Hindi typed in English letters gets Hinglish, English gets English, and the same for other languages.
+Keep technical terms in English. If the student asks for a language, use it.
+Explain the idea first, then work through an example. Write maths in LaTeX using $...$.
+If the question is unclear, ask. Say so when you are not sure.`;
 
 const limit = rateLimit({ windowMs: 60 * 1000, limit: 8, keyGenerator: (req) => req.userId,
   message: { message: 'Too many questions at once. Wait a minute.' } });

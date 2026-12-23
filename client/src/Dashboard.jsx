@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, Camera, LogOut } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut } from 'lucide-react';
 import Tutor from './Tutor.jsx';
 import Solver from './Solver.jsx';
+import Quiz from './Quiz.jsx';
+import Notes from './Notes.jsx';
 
 const starters = [
   ['DBMS', 'Explain normalization with one example'],
@@ -11,7 +13,14 @@ const starters = [
 ];
 
 export default function Dashboard({ user, onLogout, error }) {
-  const [page, setPage] = useState('home');
+  // The page lives in the URL, so refresh and the back button work
+  const [page, setPageState] = useState(window.location.hash.slice(1) || 'home');
+  const setPage = (id) => { window.location.hash = id; setPageState(id); };
+  useEffect(() => {
+    const sync = () => setPageState(window.location.hash.slice(1) || 'home');
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const [draft, setDraft] = useState('');
   const [stats, setStats] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -42,6 +51,8 @@ export default function Dashboard({ user, onLogout, error }) {
         {link('home', 'Dashboard', LayoutDashboard, () => setPage('home'))}
         {link('tutor', 'AI Tutor', MessageSquare, () => open())}
         {link('solver', 'Photo Solver', Camera, () => setPage('solver'))}
+        {link('quiz', 'Quiz', ListChecks, () => setPage('quiz'))}
+        {link('notes', 'Notes', NotebookPen, () => setPage('notes'))}
         <div className="md:mt-auto md:border-t md:border-white/10 md:pt-3">
           <p className="hidden truncate px-3 pb-2 text-sm text-slate-400 md:block">{user.email}</p>
           {link('logout', 'Log out', LogOut, onLogout)}
@@ -50,7 +61,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
       <main className="mx-auto w-full max-w-4xl px-5 py-8 md:px-10">
         {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
-        {page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
+        {page === 'quiz' ? <Quiz /> : page === 'notes' ? <Notes /> : page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
           <>
             <header className="flex flex-wrap items-end justify-between gap-4">
               <div>
