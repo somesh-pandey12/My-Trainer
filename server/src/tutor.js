@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import rateLimit from 'express-rate-limit';
-import { GoogleGenAI } from '@google/genai';
+import { rateLimit } from 'express-rate-limit';
+import Groq from 'groq-sdk';
 import { requireUser } from './auth.js';
 
 const schema = new mongoose.Schema({
@@ -11,7 +11,7 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 const Message = mongoose.model('Message', schema);
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const rules = `You are Trainer, a patient study tutor. Answer in simple English.
 Explain the idea first, then work through an example. If the question is unclear, ask.
 Say so when you are not sure.`;
@@ -38,27 +38,33 @@ router.post('/', limit, async (req, res) => {
 
   // Only recent messages go to the model, which keeps cost under control
   const recent = await Message.find({ user: req.userId }).sort({ _id: -1 }).limit(8);
-  const history = recent.reverse().map((m) => `${m.role}: ${m.text}`).join('\n\n');
+  const history = recent.reverse().map((m) => ({
+    role: m.role === 'tutor' ? 'assistant' : 'user',
+    content: m.text,
+  }));
 
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  res.flushHeaders();
   const send = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`);
+  const signal = AbortSignal.timeout(45000);
   let answer = '';
   try {
-    const stream = await ai.interactions.create({
-      model: process.env.GEMINI_MODEL,
-      system_instruction: rules,
-      input: `${history}\n\nstudent: ${question}`,
-      store: false,
+    const stream = await groq.chat.completions.create({
+      model: process.env.GROQ_MODEL,
+      messages: [{ role: 'system', content: rules }, ...history, { role: 'user', content: question }],
+      reasoning_effort: 'low',
+      include_reasoning: false,
       stream: true,
-    });
-    for await (const event of stream) {
+    }, { signal });
+    for await (const chunk of stream) {
       if (res.destroyed) return;
-      if (event.event_type === 'step.delta' && event.delta.type === 'text') {
-        answer += event.delta.text;
-        send({ text: event.delta.text });
+      const text = chunk.choices[0]?.delta?.content;
+      if (text) {
+        answer += text;
+        send({ text });
       }
     }
-    if (!answer) throw new Error('Empty answer from the model');
+    if (signal.aborted || !answer) throw new Error('No complete answer from Groq');
     await Message.create({ user: req.userId, role: 'student', text: question });
     await Message.create({ user: req.userId, role: 'tutor', text: answer });
     send({ done: true });

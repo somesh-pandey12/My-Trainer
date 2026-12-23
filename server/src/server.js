@@ -3,11 +3,11 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import auth from './auth.js';
 import tutor from './tutor.js';
 
-for (const key of ['MONGODB_URI', 'JWT_SECRET', 'CLIENT_URL', 'GEMINI_API_KEY', 'GEMINI_MODEL']) {
+for (const key of ['MONGODB_URI', 'JWT_SECRET', 'CLIENT_URL', 'GROQ_API_KEY', 'GROQ_MODEL']) {
   if (!process.env[key]) throw new Error(`Missing ${key} in server/.env`);
 }
 
