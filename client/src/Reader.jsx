@@ -22,7 +22,11 @@ export function useExplain() {
 
 export function Reader({ page, busy, error }) {
   const [size, setSize] = useState(18);
-  if (busy) return <p role="status" className="mt-8 text-stone-600">Writing it for you…</p>;
+  if (busy) return (
+    <div role="status" aria-label="Loading" className="mt-8 animate-pulse space-y-3">
+      {['w-1/2', 'w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'].map((w, i) => <div key={i} className={`h-4 rounded bg-stone-200 ${w}`} />)}
+    </div>
+  );
   if (error) return <p role="alert" className="mt-8 text-red-700">{error}</p>;
   if (!page) return null;
   return (

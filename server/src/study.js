@@ -80,6 +80,8 @@ const explainLimit = rateLimit({ windowMs: 60 * 1000, limit: 6, keyGenerator: (r
   message: { message: 'Wait a minute before asking again.' } });
 
 const tasks = {
+  syllabus: 'List the usual topics of this subject in study order. Start by saying this is a general list and the student must check the official syllabus.',
+  solve: 'Solve this exam question step by step, then state the final answer. If information is missing, say so.',
   lesson: 'Teach this topic. Use these parts: the idea in plain words, how it works step by step, a worked example, common mistakes, three questions to check yourself. Match the depth to the level.',
   summary: 'Summarise the material. Give a short overview, the key points, any important terms with one-line meanings, and one thing to remember. If only a topic name is given, summarise the topic.',
 };
