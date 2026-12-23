@@ -21,6 +21,15 @@ function signIn(res, user) {
   res.json({ user: { name: user.name, email: user.email } });
 }
 
+export function requireUser(req, res, next) {
+  try {
+    req.userId = jwt.verify(req.cookies.token, process.env.JWT_SECRET).id;
+    next();
+  } catch {
+    res.status(401).json({ message: 'Please log in.' });
+  }
+}
+
 const router = Router();
 const isText = (...values) => values.every((v) => typeof v === 'string' && v.trim());
 

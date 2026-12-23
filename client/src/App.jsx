@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Dashboard from './Dashboard.jsx';
 
 async function api(path, body) {
   const res = await fetch(`/api/v1/auth/${path}`, body && {
@@ -48,14 +49,9 @@ export default function App() {
 
   return (
     <main className="min-h-screen bg-stone-50 px-6 py-12 text-slate-900">
-      <div className="mx-auto max-w-sm">
+      <div className={`mx-auto ${user ? 'max-w-2xl' : 'max-w-sm'}`}>
         <h1 className="text-3xl font-bold text-indigo-700">Trainer</h1>
-        {user ? (
-          <>
-            <p className="mt-6 text-lg">Hi {user.name}, you are logged in.</p>
-            <button onClick={logout} className="mt-4 underline">Log out</button>
-          </>
-        ) : (
+        {user ? <Dashboard user={user} onLogout={logout} /> : (
           <>
             <p className="mt-2 text-slate-600">Study a little every day, and actually understand it.</p>
             <form key={String(isNew)} onSubmit={handleSubmit} className="mt-8 space-y-4">
