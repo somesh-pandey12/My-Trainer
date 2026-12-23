@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, LogOut } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, LogOut } from 'lucide-react';
 import Tutor from './Tutor.jsx';
+import Solver from './Solver.jsx';
 
 const starters = [
   ['DBMS', 'Explain normalization with one example'],
@@ -36,10 +37,11 @@ export default function Dashboard({ user, onLogout, error }) {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
-      <aside className="flex items-center gap-2 bg-slate-900 p-4 md:sticky md:top-0 md:h-screen md:w-60 md:flex-col md:items-stretch">
+      <aside className="flex flex-wrap items-center gap-2 bg-slate-900 p-4 md:sticky md:top-0 md:h-screen md:w-60 md:flex-col md:items-stretch">
         <p className="mr-auto text-lg font-bold text-white md:mb-6 md:mr-0 md:px-3">Trainer</p>
         {link('home', 'Dashboard', LayoutDashboard, () => setPage('home'))}
         {link('tutor', 'AI Tutor', MessageSquare, () => open())}
+        {link('solver', 'Photo Solver', Camera, () => setPage('solver'))}
         <div className="md:mt-auto md:border-t md:border-white/10 md:pt-3">
           <p className="hidden truncate px-3 pb-2 text-sm text-slate-400 md:block">{user.email}</p>
           {link('logout', 'Log out', LogOut, onLogout)}
@@ -48,7 +50,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
       <main className="mx-auto w-full max-w-4xl px-5 py-8 md:px-10">
         {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
-        {page === 'tutor' ? <Tutor draft={draft} /> : (
+        {page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
           <>
             <header className="flex flex-wrap items-end justify-between gap-4">
               <div>

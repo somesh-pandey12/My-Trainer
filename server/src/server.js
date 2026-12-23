@@ -6,14 +6,20 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import auth from './auth.js';
 import tutor from './tutor.js';
+import solver from './solver.js';
+import { requireUser } from './auth.js';
 
-for (const key of ['MONGODB_URI', 'JWT_SECRET', 'CLIENT_URL', 'GROQ_API_KEY', 'GROQ_MODEL']) {
+for (const key of ['MONGODB_URI', 'JWT_SECRET', 'CLIENT_URL', 'GROQ_API_KEY', 'GROQ_MODEL', 'GROQ_VISION_MODEL']) {
   if (!process.env[key]) throw new Error(`Missing ${key} in server/.env`);
 }
 
 const app = express();
+app.set('trust proxy', 1); // Render puts a proxy in front of the app
+app.get('/health', (req, res) => res.send('ok'));
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+// Photos need a bigger body limit, and only logged-in users may send one
+app.use('/api/v1/solver', cookieParser(), requireUser, express.json({ limit: '4mb' }), solver);
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), auth);
