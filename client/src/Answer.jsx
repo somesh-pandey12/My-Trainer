@@ -15,7 +15,7 @@ export async function api(path, body, method = body ? 'POST' : 'GET') {
 
 export function Answer({ text }) {
   return (
-    <div className="space-y-3 overflow-x-auto [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:text-white [&_ul]:list-disc [&_ul]:pl-5">
+    <div className="space-y-3 overflow-x-auto [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-stone-900 [&_pre]:p-3 [&_pre]:text-white [&_ul]:list-disc [&_ul]:pl-5">
       <Markdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{text}</Markdown>
     </div>
   );
@@ -29,5 +29,5 @@ export function SaveNote({ title, body }) {
       .then(() => setState('Saved'))
       .catch(() => setState('Not saved, try again'));
   };
-  return <button onClick={save} disabled={state === 'Saved' || state === 'Saving…'} className="text-sm font-medium text-indigo-700">{state}</button>;
+  return <button onClick={save} disabled={state === 'Saved' || state === 'Saving…'} className="text-sm font-medium text-teal-700">{state}</button>;
 }

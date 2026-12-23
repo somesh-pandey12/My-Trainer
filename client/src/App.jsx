@@ -12,7 +12,7 @@ async function api(path, body) {
   return data;
 }
 
-const field = 'w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-indigo-600';
+const field = 'w-full rounded-md border border-stone-300 px-3 py-2 focus:outline-teal-600';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -50,14 +50,14 @@ export default function App() {
   if (user) return <Dashboard user={user} onLogout={logout} error={error} />;
 
   return (
-    <main className="grid min-h-screen bg-white text-slate-900 lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-slate-900 p-14 text-white lg:flex">
+    <main className="grid min-h-screen bg-white text-stone-900 lg:grid-cols-2">
+      <section className="hidden flex-col justify-between bg-teal-950 p-14 text-white lg:flex">
         <p className="text-xl font-bold">Trainer</p>
         <div>
           <h1 className="max-w-md text-4xl font-semibold leading-tight">Understand it today, remember it on exam day.</h1>
-          <p className="mt-4 max-w-md text-slate-300">Ask a question and get a clear explanation with an example.</p>
+          <p className="mt-4 max-w-md text-stone-300">Ask a question and get a clear explanation with an example.</p>
         </div>
-        <p className="text-sm text-slate-400">Built for students.</p>
+        <p className="text-sm text-stone-400">Built for students.</p>
       </section>
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
@@ -66,7 +66,7 @@ export default function App() {
             {isNew && <label className="block">Name<input name="name" required className={field} /></label>}
             <label className="block">Email<input name="email" type="email" required className={field} /></label>
             <label className="block">Password<input name="password" type="password" minLength={8} required className={field} /></label>
-            <button disabled={busy} className="w-full rounded-md bg-indigo-600 py-2 font-medium text-white disabled:opacity-60">
+            <button disabled={busy} className="w-full rounded-md bg-teal-600 py-2 font-medium text-white disabled:opacity-60">
               {busy ? 'Please wait…' : isNew ? 'Create account' : 'Log in'}
             </button>
           </form>
