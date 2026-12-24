@@ -1,5 +1,1 @@
-{
-  "rewrites": https://my-trainer-903s.onrender.com
-    { "source": "/api/:path*", "destination": "PASTE-YOUR-RENDER-URL/api/:path*" }
-  ]
-}
+{ "rewrites": [ { "source": "/api/:path*", "destination": "https://my-trainer-903s.onrender.com/api/:path*" } ] }
