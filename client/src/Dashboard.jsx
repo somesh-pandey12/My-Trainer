@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, Layers } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, GraduationCap, Landmark, Target, Layers } from 'lucide-react';
 import Tutor from './Tutor.jsx';
 import Solver from './Solver.jsx';
 import Quiz from './Quiz.jsx';
@@ -12,6 +12,8 @@ import Brand from './Brand.jsx';
 import FocusTimer from './FocusTimer.jsx';
 import Progress from './Progress.jsx';
 import Lab from './Lab.jsx';
+import Aktu from './Aktu.jsx';
+import Exam from './Exam.jsx';
 import Cards from './Cards.jsx';
 
 export default function Dashboard({ user, onLogout, error }) {
@@ -49,9 +51,12 @@ export default function Dashboard({ user, onLogout, error }) {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 md:flex">
-      <aside className="flex flex-wrap items-center gap-2 bg-teal-950 p-4 md:sticky md:top-0 md:h-screen md:w-60 md:flex-col md:items-stretch">
+      <aside className="flex flex-wrap items-center gap-2 bg-teal-950 p-4 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:w-60 md:flex-col md:items-stretch">
         <p className="mr-auto text-lg font-bold text-white md:mb-6 md:mr-0 md:px-3"><Brand /></p>
         {link('home', 'Dashboard', LayoutDashboard, () => setPage('home'))}
+        {link('upsc', 'UPSC', Landmark, () => setPage('upsc'))}
+        {link('gate', 'GATE', Target, () => setPage('gate'))}
+        {link('aktu', 'AKTU', GraduationCap, () => setPage('aktu'))}
         {link('lab', 'Revision Lab', FlaskConical, () => setPage('lab'))}
         {link('cards', 'Flashcards', Layers, () => setPage('cards'))}
         {link('progress', 'Progress', TrendingUp, () => setPage('progress'))}
@@ -71,7 +76,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
       <main className="mx-auto w-full min-w-0 max-w-5xl px-5 py-8 md:px-10">
         {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
-        {page === 'cards' ? <Cards /> : page === 'lab' ? <Lab /> : page === 'progress' ? <Progress /> : page === 'papers' ? <Papers /> : page === 'subjects' ? <Subjects initialTrack={track} /> : page === 'summary' ? <Summary /> : page === 'quiz' ? <Quiz /> : page === 'notes' ? <Notes /> : page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
+        {page === 'upsc' ? <Exam key="upsc" name="UPSC" /> : page === 'gate' ? <Exam key="gate" name="GATE" /> : page === 'aktu' ? <Aktu /> : page === 'cards' ? <Cards /> : page === 'lab' ? <Lab /> : page === 'progress' ? <Progress /> : page === 'papers' ? <Papers /> : page === 'subjects' ? <Subjects initialTrack={track} /> : page === 'summary' ? <Summary /> : page === 'quiz' ? <Quiz /> : page === 'notes' ? <Notes /> : page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
           <Home name={user.name} recent={recent} go={setPage}
             openTrack={(t) => { setTrack(t); setPage('subjects'); }}
             status={failed ? 'Could not load your progress. Refresh the page.' : !stats ? 'Loading your progress…' : `Questions asked so far: ${stats.asked}`} />

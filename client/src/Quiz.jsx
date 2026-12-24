@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from './Answer.jsx';
 
-export default function Quiz() {
-  const [topic, setTopic] = useState('');
+export default function Quiz({ initialTopic = '' }) {
+  const [topic, setTopic] = useState(initialTopic);
   const [level, setLevel] = useState('medium');
   const [quiz, setQuiz] = useState(null);
   const [picked, setPicked] = useState([]);

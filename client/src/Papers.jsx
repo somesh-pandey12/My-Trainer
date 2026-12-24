@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Choice, Reader, useExplain } from './Reader.jsx';
 
-const official = { 'JEE Main': 'https://jeemain.nta.nic.in', NEET: 'https://neet.nta.nic.in', GATE: 'https://gate2027.iitm.ac.in/download' };
+const official = { UPSC: 'https://upsc.gov.in', AKTU: 'https://aktu.ac.in', 'JEE Main': 'https://jeemain.nta.nic.in', NEET: 'https://neet.nta.nic.in', GATE: 'https://gate2027.iitm.ac.in/download' };
 
 export default function Papers() {
   const [exam, setExam] = useState('GATE');
+  const [subject, setSubject] = useState('');
   const [year, setYear] = useState('All');
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
@@ -15,12 +16,12 @@ export default function Papers() {
   useEffect(() => {
     let current = true;
     setData(null);
-    fetch(`/api/v1/papers?${new URLSearchParams({ exam, year: year === 'All' ? '' : year, page })}`)
+    fetch(`/api/v1/papers?${new URLSearchParams({ exam, year: year === 'All' ? '' : year, subject, page })}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => current && setData(d))
       .catch(() => current && setMessage('Could not load the papers.'));
     return () => { current = false; };
-  }, [exam, year, page, version]);
+  }, [exam, year, subject, page, version]);
 
   async function upload(file) {
     if (!file) return;
@@ -40,6 +41,7 @@ export default function Papers() {
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <Choice label="Exam" value={exam} onChange={(v) => { setExam(v); setPage(1); }} options={Object.keys(official)} />
         <Choice label="Year" value={year} onChange={(v) => { setYear(v); setPage(1); }} options={['All', '2026', '2025', '2024', '2023', '2022']} />
+        <input value={subject} onChange={(e) => { setSubject(e.target.value); setPage(1); }} placeholder="Filter by subject" aria-label="Subject" className="rounded-md border border-stone-300 px-3 py-2 text-sm" />
         <a href={official[exam]} target="_blank" rel="noreferrer" className="text-sm text-teal-700 underline">Official website</a>
       </div>
       {data?.canImport && <label className="mt-4 block text-sm">Admin: add questions (JSON)<input type="file" accept=".json" onChange={(e) => upload(e.target.files[0])} className="ml-2" /></label>}

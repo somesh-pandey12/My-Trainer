@@ -81,6 +81,11 @@ const explainLimit = rateLimit({ windowMs: 60 * 1000, limit: 6, keyGenerator: (r
   message: { message: 'Wait a minute before asking again.' } });
 
 const tasks = {
+  mainsQuestion: 'Write one UPSC Mains style practice question for this subject with a word limit. Say it is a practice question, not a past paper question. Do not answer it.',
+  mainsCheck: 'Evaluate this UPSC Mains answer strictly and kindly: estimated score out of 10, strengths, factual errors, missing points, better structure. Say the score is only an estimate.',
+  interviewQuestion: 'You chair a UPSC personality test panel. Ask exactly one short spoken question, following from the background and earlier answers. Return only the question, with no heading or formatting.',
+  interviewReport: 'The mock interview is over. Judge only the words: score out of 10 as an estimate, strengths, weak answers with a better version, balance of opinion, and three things to practise.',
+  exam: 'Write practice questions for this unit: five 2-mark and three 10-mark questions with short answer points. Say at the top that these are AI practice questions, not previous year questions.',
   syllabus: 'List the usual topics of this subject in study order. Start by saying this is a general list and the student must check the official syllabus.',
   solve: 'Solve this exam question step by step, then state the final answer. If information is missing, say so.',
   lesson: 'Teach this topic. Use these parts: the idea in plain words, how it works step by step, a worked example, common mistakes, three questions to check yourself. Match the depth to the level.',

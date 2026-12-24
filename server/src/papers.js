@@ -2,7 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { requireUser } from './auth.js';
 
-const exams = ['JEE Main', 'NEET', 'GATE'];
+const exams = ['JEE Main', 'NEET', 'GATE', 'AKTU', 'UPSC'];
 const Pyq = mongoose.model('Pyq', new mongoose.Schema({
   exam: String, year: Number, subject: String, question: String,
   options: [String], answer: String, source: String,
@@ -26,6 +26,8 @@ router.get('/', async (req, res) => {
   const filter = { exam };
   const year = Number(req.query.year);
   if (year) filter.year = year;
+  const subject = typeof req.query.subject === 'string' ? req.query.subject.trim().slice(0, 100) : '';
+  if (subject) filter.subject = new RegExp(subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const [items, total, canImport] = await Promise.all([
     Pyq.find(filter).sort({ year: -1, _id: 1 }).skip((page - 1) * 10).limit(10),
