@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Dashboard from './Dashboard.jsx';
+import GoogleButton from './GoogleButton.jsx';
 
 async function api(path, body) {
   const res = await fetch(`/api/v1/auth/${path}`, body && {
@@ -38,6 +39,15 @@ export default function App() {
     }
   }
 
+  async function googleLogin(credential) {
+    setError('');
+    try {
+      setUser((await api('google', { credential })).user);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function logout() {
     try {
       await api('logout', {});
@@ -62,6 +72,7 @@ export default function App() {
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <h2 className="text-2xl font-semibold">{isNew ? 'Create your account' : 'Log in to Trainer'}</h2>
+          <GoogleButton onCredential={googleLogin} />
           <form key={String(isNew)} onSubmit={handleSubmit} className="mt-8 space-y-4">
             {isNew && <label className="block">Name<input name="name" required className={field} /></label>}
             <label className="block">Email<input name="email" type="email" required className={field} /></label>
