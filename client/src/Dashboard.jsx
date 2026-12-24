@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical } from 'lucide-react';
 import Tutor from './Tutor.jsx';
 import Solver from './Solver.jsx';
 import Quiz from './Quiz.jsx';
@@ -11,6 +11,7 @@ import Home from './Home.jsx';
 import Brand from './Brand.jsx';
 import FocusTimer from './FocusTimer.jsx';
 import Progress from './Progress.jsx';
+import Lab from './Lab.jsx';
 
 export default function Dashboard({ user, onLogout, error }) {
   // The page lives in the URL, so refresh and the back button work
@@ -50,6 +51,7 @@ export default function Dashboard({ user, onLogout, error }) {
       <aside className="flex flex-wrap items-center gap-2 bg-teal-950 p-4 md:sticky md:top-0 md:h-screen md:w-60 md:flex-col md:items-stretch">
         <p className="mr-auto text-lg font-bold text-white md:mb-6 md:mr-0 md:px-3"><Brand /></p>
         {link('home', 'Dashboard', LayoutDashboard, () => setPage('home'))}
+        {link('lab', 'Revision Lab', FlaskConical, () => setPage('lab'))}
         {link('progress', 'Progress', TrendingUp, () => setPage('progress'))}
         {link('papers', 'PYQ Papers', ScrollText, () => setPage('papers'))}
         {link('subjects', 'Library', BookOpen, () => setPage('subjects'))}
@@ -67,7 +69,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
       <main className="mx-auto w-full min-w-0 max-w-5xl px-5 py-8 md:px-10">
         {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
-        {page === 'progress' ? <Progress /> : page === 'papers' ? <Papers /> : page === 'subjects' ? <Subjects initialTrack={track} /> : page === 'summary' ? <Summary /> : page === 'quiz' ? <Quiz /> : page === 'notes' ? <Notes /> : page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
+        {page === 'lab' ? <Lab /> : page === 'progress' ? <Progress /> : page === 'papers' ? <Papers /> : page === 'subjects' ? <Subjects initialTrack={track} /> : page === 'summary' ? <Summary /> : page === 'quiz' ? <Quiz /> : page === 'notes' ? <Notes /> : page === 'solver' ? <Solver /> : page === 'tutor' ? <Tutor draft={draft} /> : (
           <Home name={user.name} recent={recent} go={setPage}
             openTrack={(t) => { setTrack(t); setPage('subjects'); }}
             status={failed ? 'Could not load your progress. Refresh the page.' : !stats ? 'Loading your progress…' : `Questions asked so far: ${stats.asked}`} />
