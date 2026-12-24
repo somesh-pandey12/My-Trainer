@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Dashboard from './Dashboard.jsx';
+import Brand from './Brand.jsx';
 import GoogleButton from './GoogleButton.jsx';
 
 async function api(path, body) {
@@ -62,7 +63,7 @@ export default function App() {
   return (
     <main className="grid min-h-screen bg-white text-stone-900 lg:grid-cols-2">
       <section className="hidden flex-col justify-between bg-teal-950 p-14 text-white lg:flex">
-        <p className="text-xl font-bold">Trainer</p>
+        <p className="text-xl"><Brand /></p>
         <div>
           <h1 className="max-w-md text-4xl font-semibold leading-tight">Understand it today, remember it on exam day.</h1>
           <p className="mt-4 max-w-md text-stone-300">Ask a question and get a clear explanation with an example.</p>
@@ -71,7 +72,7 @@ export default function App() {
       </section>
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-          <h2 className="text-2xl font-semibold">{isNew ? 'Create your account' : 'Log in to Trainer'}</h2>
+          <h2 className="text-2xl font-semibold">{isNew ? 'Create your account' : 'Log in to My Trainer'}</h2>
           <GoogleButton onCredential={googleLogin} />
           <form key={String(isNew)} onSubmit={handleSubmit} className="mt-8 space-y-4">
             {isNew && <label className="block">Name<input name="name" required className={field} /></label>}

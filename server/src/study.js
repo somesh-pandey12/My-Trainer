@@ -110,4 +110,31 @@ router.post('/explain', explainLimit, async (req, res) => {
   }
 });
 
+router.get('/progress', async (req, res) => {
+  const user = new mongoose.Types.ObjectId(req.userId);
+  const dayOf = (date) => date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const perDay = (model, match = {}) => model.aggregate([
+    { $match: { user, ...match } },
+    { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Kolkata' } }, count: { $sum: 1 } } },
+  ]);
+  const [asked, quizzed, noted, done] = await Promise.all([
+    perDay(mongoose.model('Message'), { role: 'student' }),
+    perDay(Quiz, { score: { $ne: null } }),
+    perDay(Note),
+    Quiz.find({ user, score: { $ne: null } }).select('score'),
+  ]);
+  const days = {};
+  for (const { _id, count } of [...asked, ...quizzed, ...noted]) days[_id] = (days[_id] || 0) + count;
+  const ago = (n) => dayOf(new Date(Date.now() - n * 86400000));
+  // A streak is still alive if you studied yesterday but not yet today
+  let streak = 0;
+  for (let i = days[ago(0)] ? 0 : 1; days[ago(i)]; i++) streak++;
+  const total = (rows) => rows.reduce((sum, r) => sum + r.count, 0);
+  res.json({
+    streak, questions: total(asked), quizzes: done.length, notes: total(noted),
+    accuracy: done.length ? Math.round((done.reduce((s, q) => s + q.score, 0) / (done.length * 5)) * 100) : null,
+    week: [6, 5, 4, 3, 2, 1, 0].map((n) => ({ day: ago(n), count: days[ago(n)] || 0 })),
+  });
+});
+
 export default router;
