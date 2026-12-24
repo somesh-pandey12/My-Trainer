@@ -6,3 +6,11 @@
 @layer base {
   h1 { @apply font-serif text-3xl font-semibold; }
 }
+
+/* one look for every page */
+@layer base {
+  h1 { @apply tracking-tight; }
+  input:not([type=radio]):not([type=file]), select { @apply min-h-[2.75rem]; }
+  button { @apply transition-colors; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-teal-600; }
+}

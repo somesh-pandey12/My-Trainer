@@ -12,7 +12,7 @@ const schema = new mongoose.Schema({
 const Message = mongoose.model('Message', schema);
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const rules = `You are Trainer, a patient study tutor.
+const rules = `You are PadhLoo, a patient study tutor.
 Reply in the same language and script as the student's latest message. Hindi in Devanagari gets Hindi,
 Hindi typed in English letters gets Hinglish, English gets English, and the same for other languages.
 Keep technical terms in English. If the student asks for a language, use it.

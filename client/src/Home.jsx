@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Book, Shelf } from './Shelf.jsx';
 import { tracks } from './catalog.js';
+import Countdown from './Countdown.jsx';
 
 const slides = [
   ['Pick a book, start a chapter', 'Lessons from basics to advanced in English, Hindi or Hinglish.', 'Open library', 'subjects'],
@@ -15,6 +16,7 @@ export default function Home({ name, status, recent, go, openTrack }) {
     <>
       <h1>Welcome, {name}</h1>
       <p className="mt-1 text-stone-600">{status}</p>
+      <Countdown />
       <div className="mt-6 rounded-2xl bg-teal-950 p-7 text-white sm:p-10">
         <div className="min-h-[9rem]">
           <p className="font-serif text-2xl font-semibold sm:text-3xl">{title}</p>
