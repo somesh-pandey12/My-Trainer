@@ -7,6 +7,7 @@ import { rateLimit } from 'express-rate-limit';
 import auth from './auth.js';
 import tutor from './tutor.js';
 import study from './study.js';
+import account from './account.js';
 import cards from './cards.js';
 import papers from './papers.js';
 import solver from './solver.js';
@@ -29,6 +30,7 @@ app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), aut
 app.use('/api/v1/tutor', tutor);
 app.use('/api/v1/study/cards', cards);
 app.use('/api/v1/study', study);
+app.use('/api/v1/account', account);
 app.use('/api/v1/papers', papers);
 
 app.use((err, req, res, next) => {

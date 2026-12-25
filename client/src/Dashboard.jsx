@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, Layers, GraduationCap, Landmark, Target, Menu, X, CalendarCheck, Wrench } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, Layers, GraduationCap, Landmark, Target, Menu, X, CalendarCheck, Wrench, Settings as Gear } from 'lucide-react';
 import Brand from './Brand.jsx';
 import FocusTimer from './FocusTimer.jsx';
 import Home from './Home.jsx';
@@ -17,6 +17,7 @@ import Aktu from './Aktu.jsx';
 import Exam from './Exam.jsx';
 import Planner from './Planner.jsx';
 import Tools from './Tools.jsx';
+import Settings from './Settings.jsx';
 import ThemeButton from './ThemeButton.jsx';
 
 const menu = [
@@ -49,7 +50,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
   const recent = stats?.messages.filter((m) => m.role === 'student').slice(-5).reverse() ?? [];
   const pages = {
-    planner: <Planner />, tools: <Tools />, progress: <Progress />, subjects: <Subjects initialTrack={track} />, tutor: <Tutor draft={draft} />,
+    planner: <Planner />, settings: <Settings />, tools: <Tools />, progress: <Progress />, subjects: <Subjects initialTrack={track} />, tutor: <Tutor draft={draft} />,
     solver: <Solver />, summary: <Summary />, notes: <Notes />, cards: <Cards />, quiz: <Quiz />, lab: <Lab />,
     aktu: <Aktu />, gate: <Exam key="gate" name="GATE" />, upsc: <Exam key="upsc" name="UPSC" />, papers: <Papers />,
   };
@@ -76,6 +77,7 @@ export default function Dashboard({ user, onLogout, error }) {
         <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
           <FocusTimer />
           <ThemeButton />
+          <button onClick={() => go('settings')} className="flex items-center gap-3 px-3 py-2 text-sm text-stone-300"><Gear size={17} />Settings</button>
           <p className="truncate px-3 text-xs text-stone-400">{user.email}</p>
           <button onClick={onLogout} className="flex items-center gap-3 px-3 py-2 text-sm text-stone-300"><LogOut size={17} />Log out</button>
         </div>
