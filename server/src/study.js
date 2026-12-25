@@ -81,6 +81,7 @@ const explainLimit = rateLimit({ windowMs: 60 * 1000, limit: 6, keyGenerator: (r
   message: { message: 'Wait a minute before asking again.' } });
 
 const tasks = {
+  nightplan: 'Make a revision plan for the night before an exam, fitted to the time given: priority topics in order with minutes for each, quick key points, short breaks and time to sleep. Say that priorities are general and the student should check the syllabus.',
   answer: 'Write a model exam answer whose length suits the marks given. Use a definition, main points, an example and a short conclusion where they fit.',
   formulas: 'Make a one-page formula sheet: each formula, what its symbols mean, and when to use it. If the topic has few formulas, list the key rules instead.',
   viva: 'Give ten likely viva questions with short spoken-style answers, from easy to hard. These are practice questions.',
@@ -145,6 +146,20 @@ router.get('/progress', async (req, res) => {
     accuracy: done.length ? Math.round((done.reduce((s, q) => s + q.score, 0) / (done.length * 5)) * 100) : null,
     week: [6, 5, 4, 3, 2, 1, 0].map((n) => ({ day: ago(n), count: days[ago(n)] || 0 })),
   });
+});
+
+// Topics where the student scores under 60%, weakest first
+router.get('/weak', async (req, res) => {
+  const quizzes = await Quiz.find({ user: req.userId, score: { $ne: null } }).sort({ _id: -1 }).limit(50);
+  const topics = {};
+  for (const quiz of quizzes) {
+    const t = (topics[quiz.topic] ||= { right: 0, total: 0 });
+    t.right += quiz.score;
+    t.total += quiz.questions.length;
+  }
+  res.json(Object.entries(topics)
+    .map(([topic, t]) => ({ topic, accuracy: Math.round((t.right / t.total) * 100) }))
+    .filter((t) => t.accuracy < 60).sort((a, b) => a.accuracy - b.accuracy).slice(0, 5));
 });
 
 router.get('/mistakes', async (req, res) => {

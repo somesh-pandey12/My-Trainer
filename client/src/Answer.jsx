@@ -37,5 +37,13 @@ export function SaveNote({ title, body }) {
       .then(() => setState('Saved'))
       .catch(() => setState('Not saved, try again'));
   };
-  return <button onClick={save} disabled={state === 'Saved' || state === 'Saving…'} className="text-sm font-medium text-teal-700">{state}</button>;
+  const report = () => {
+    const reason = window.prompt('What is wrong in this answer?');
+    if (!reason?.trim()) return;
+    fetch('/api/v1/account/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Wrong answer in “${title.slice(0, 100)}”: ${reason.slice(0, 500)}` }),
+    }).then((r) => window.alert(r.ok ? 'Thank you, we will check it.' : 'Could not send. Try again.')).catch(() => window.alert('Could not send. Try again.'));
+  };
+  return <><button onClick={save} disabled={state === 'Saved' || state === 'Saving…'} className="text-sm font-medium text-teal-700">{state}</button> <button type="button" onClick={report} className="ml-3 text-sm text-stone-500 underline print:hidden">Report wrong answer</button></>;
 }
