@@ -8,6 +8,7 @@ import auth from './auth.js';
 import tutor from './tutor.js';
 import study from './study.js';
 import account from './account.js';
+import community from './community.js';
 import cards from './cards.js';
 import papers from './papers.js';
 import solver from './solver.js';
@@ -31,6 +32,7 @@ app.use('/api/v1/tutor', tutor);
 app.use('/api/v1/study/cards', cards);
 app.use('/api/v1/study', study);
 app.use('/api/v1/account', account);
+app.use('/api/v1/community', community);
 app.use('/api/v1/papers', papers);
 
 app.use((err, req, res, next) => {

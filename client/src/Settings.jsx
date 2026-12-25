@@ -36,8 +36,9 @@ export default function Settings() {
       <div className={card}>
         <h2 className="font-serif text-lg font-semibold">Your privacy</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-          <li>We store your name, email, chats, notes, quizzes, flashcards and feedback in our database.</li>
+          <li>We store your name, email, chats, notes, quizzes, flashcards, discussion posts and feedback in our database.</li>
           <li>Questions, pasted text and photos are sent to Groq, our AI provider, to create answers. We do not save your photos.</li>
+          <li>Discussion posts show your first name to other students.</li>
           <li>Google sign-in shares your name and email with us.</li>
           <li>The planner and countdown stay in your browser. Voice input is handled by your browser and may use its online service.</li>
           <li>Please do not share personal or sensitive details in questions.</li>

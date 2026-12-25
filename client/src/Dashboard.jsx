@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, Layers, GraduationCap, Landmark, Target, Menu, X, CalendarCheck, Wrench, Settings as Gear } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Camera, ListChecks, NotebookPen, LogOut, BookOpen, FileText, ScrollText, TrendingUp, FlaskConical, Layers, GraduationCap, Landmark, Target, Menu, X, CalendarCheck, Wrench, Settings as Gear, Users } from 'lucide-react';
 import Brand from './Brand.jsx';
 import FocusTimer from './FocusTimer.jsx';
 import Home from './Home.jsx';
@@ -18,10 +18,11 @@ import Exam from './Exam.jsx';
 import Planner from './Planner.jsx';
 import Tools from './Tools.jsx';
 import Settings from './Settings.jsx';
+import Community from './Community.jsx';
 import ThemeButton from './ThemeButton.jsx';
 
 const menu = [
-  ['', [['home', 'Home', LayoutDashboard], ['planner', 'Planner', CalendarCheck], ['progress', 'Progress', TrendingUp]]],
+  ['', [['home', 'Home', LayoutDashboard], ['planner', 'Planner', CalendarCheck], ['progress', 'Progress', TrendingUp], ['community', 'Discussions', Users]]],
   ['Learn', [['subjects', 'Library', BookOpen], ['tutor', 'Tutor', MessageSquare], ['solver', 'Photo Solver', Camera], ['summary', 'Summary', FileText], ['tools', 'Exam Tools', Wrench]]],
   ['Revise', [['notes', 'Notes', NotebookPen], ['cards', 'Flashcards', Layers], ['quiz', 'Quiz', ListChecks], ['lab', 'Revision Lab', FlaskConical]]],
   ['Exams', [['aktu', 'AKTU', GraduationCap], ['gate', 'GATE', Target], ['upsc', 'UPSC', Landmark], ['papers', 'Past Papers', ScrollText]]],
@@ -50,7 +51,7 @@ export default function Dashboard({ user, onLogout, error }) {
 
   const recent = stats?.messages.filter((m) => m.role === 'student').slice(-5).reverse() ?? [];
   const pages = {
-    planner: <Planner />, settings: <Settings />, tools: <Tools />, progress: <Progress />, subjects: <Subjects initialTrack={track} />, tutor: <Tutor draft={draft} />,
+    planner: <Planner />, community: <Community />, settings: <Settings />, tools: <Tools />, progress: <Progress />, subjects: <Subjects initialTrack={track} />, tutor: <Tutor draft={draft} />,
     solver: <Solver />, summary: <Summary />, notes: <Notes />, cards: <Cards />, quiz: <Quiz />, lab: <Lab />,
     aktu: <Aktu />, gate: <Exam key="gate" name="GATE" />, upsc: <Exam key="upsc" name="UPSC" />, papers: <Papers />,
   };

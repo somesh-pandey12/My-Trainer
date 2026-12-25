@@ -33,7 +33,7 @@ router.get('/feedback', async (req, res) => {
 router.delete('/', async (req, res) => {
   if (req.body?.confirm !== 'DELETE') return res.status(400).json({ message: 'Type DELETE to confirm.' });
   const user = req.userId;
-  await Promise.all([...['Message', 'Note', 'Quiz', 'Card'].map((name) => mongoose.model(name).deleteMany({ user })), Feedback.deleteMany({ user })]);
+  await Promise.all([...['Message', 'Note', 'Quiz', 'Card', 'Post', 'Block'].map((name) => mongoose.model(name).deleteMany({ user })), Feedback.deleteMany({ user })]);
   await mongoose.model('User').deleteOne({ _id: user });
   res.clearCookie('token').json({ message: 'Account deleted.' });
 });
