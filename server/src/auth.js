@@ -23,9 +23,21 @@ function signIn(res, user) {
   res.json({ user: { name: user.name, email: user.email } });
 }
 
+// Daily cap on AI requests per student. It resets if the server restarts.
+const used = new Map();
+const aiRoute = /^\/api\/v1\/(tutor|solver|study\/(explain|teachback|quizzes|cards))\/?(\?|$)/;
+const DAILY_LIMIT = 100;
+
 export function requireUser(req, res, next) {
   try {
     req.userId = jwt.verify(req.cookies.token, process.env.JWT_SECRET).id;
+    if (req.method === 'POST' && aiRoute.test(req.originalUrl)) {
+      const key = `${new Date().toDateString()}:${req.userId}`;
+      if ((used.get(key) || 0) >= DAILY_LIMIT) {
+        return res.status(429).json({ message: 'You have reached today’s AI limit. Come back tomorrow.' });
+      }
+      used.set(key, (used.get(key) || 0) + 1);
+    }
     next();
   } catch {
     res.status(401).json({ message: 'Please log in.' });
