@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import ReadingActions from './ReadingActions.jsx';
 import { api, Answer } from './Answer.jsx';
 
 export default function Notes() {
@@ -10,6 +11,7 @@ export default function Notes() {
   const [openId, setOpenId] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const content = useRef(null);
 
   useEffect(() => {
     api('notes').then(setNotes).catch((e) => setError(e.message)).finally(() => setLoading(false));
@@ -66,7 +68,8 @@ export default function Notes() {
           <button onClick={() => setOpenId(openId === n._id ? '' : n._id)} aria-expanded={openId === n._id} className="w-full text-left font-serif text-lg font-semibold">{n.title}</button>
           {openId === n._id && (
             <div className="mt-3 font-serif leading-8">
-              <Answer text={n.body} />
+              <div ref={content}><Answer text={n.body} /></div>
+              <div className="mt-3"><ReadingActions target={content} /></div>
               <button onClick={() => remove(n._id)} className="mt-3 font-sans text-sm text-red-700">Delete</button>
             </div>
           )}

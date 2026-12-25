@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import ReadingActions from './ReadingActions.jsx';
 import { api, Answer, SaveNote } from './Answer.jsx';
 
 // Fetches a lesson or summary and shows it as a comfortable reading page
@@ -22,6 +23,7 @@ export function useExplain() {
 
 export function Reader({ page, busy, error }) {
   const [size, setSize] = useState(18);
+  const content = useRef(null);
   if (busy) return (
     <div role="status" aria-label="Loading" className="mt-8 animate-pulse space-y-3">
       {['w-1/2', 'w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'].map((w, i) => <div key={i} className={`h-4 rounded bg-stone-200 ${w}`} />)}
@@ -31,13 +33,16 @@ export function Reader({ page, busy, error }) {
   if (!page) return null;
   return (
     <article className="mt-8 rounded-xl border border-stone-200 bg-white px-5 py-8 sm:px-12">
-      <div className="flex justify-end gap-3 text-sm text-stone-600">
+      <div className="flex flex-wrap justify-end gap-3 text-sm text-stone-600">
         <button onClick={() => setSize(Math.max(15, size - 2))} aria-label="Smaller text">A−</button>
         <button onClick={() => setSize(Math.min(24, size + 2))} aria-label="Larger text">A+</button>
+        <ReadingActions key={`read-${page.answer}`} target={content} />
         <SaveNote key={page.answer} title={page.title} body={page.answer} />
       </div>
+      <div ref={content}>
       <h2 className="mb-6 font-serif text-3xl font-semibold">{page.title}</h2>
       <div className="mx-auto max-w-prose font-serif leading-8" style={{ fontSize: size }}><Answer text={page.answer} /></div>
+      </div>
     </article>
   );
 }

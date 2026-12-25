@@ -27,3 +27,10 @@ html.dark .border-stone-200, html.dark .border-stone-300 { border-color: #2b3d3a
 html.dark input, html.dark textarea, html.dark select { background: #14201f; color: #e7e5e4; }
 html.dark .bg-emerald-100 { background: #064e3b; }
 html.dark .bg-red-100 { background: #7f1d1d; }
+
+/* print only the chosen lesson or note */
+@media print {
+  body * { visibility: hidden; }
+  .printable, .printable * { visibility: visible; color: #000 !important; background: #fff !important; }
+  .printable { position: absolute; left: 0; top: 0; width: 100%; }
+}
