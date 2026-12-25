@@ -81,6 +81,10 @@ const explainLimit = rateLimit({ windowMs: 60 * 1000, limit: 6, keyGenerator: (r
   message: { message: 'Wait a minute before asking again.' } });
 
 const tasks = {
+  answer: 'Write a model exam answer whose length suits the marks given. Use a definition, main points, an example and a short conclusion where they fit.',
+  formulas: 'Make a one-page formula sheet: each formula, what its symbols mean, and when to use it. If the topic has few formulas, list the key rules instead.',
+  viva: 'Give ten likely viva questions with short spoken-style answers, from easy to hard. These are practice questions.',
+  compare: 'Explain the difference using a Markdown table, then one line on when to use each.',
   mainsQuestion: 'Write one UPSC Mains style practice question for this subject with a word limit. Say it is a practice question, not a past paper question. Do not answer it.',
   mainsCheck: 'Evaluate this UPSC Mains answer strictly and kindly: estimated score out of 10, strengths, factual errors, missing points, better structure. Say the score is only an estimate.',
   interviewQuestion: 'You chair a UPSC personality test panel. Ask exactly one short spoken question, following from the background and earlier answers. Return only the question, with no heading or formatting.',
